@@ -2,7 +2,6 @@ package com.sitepark.extractor;
 
 import com.sitepark.extractor.provider.doc.DocInfoProvider;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.StringWriter;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -131,7 +130,7 @@ public class Extractor {
 
     ContentExtractorHandler handler = this.createContentHandler(writeLimit);
 
-    try (InputStream inputstream = this.createInputStream(path, metadata); ) {
+    try (TikaInputStream inputstream = this.createInputStream(path, metadata); ) {
       this.parser.parse(inputstream, handler, metadata, context);
     } catch (EncryptedDocumentException e) { // NOPMD: EmptyCatchBlock
       /*
@@ -149,7 +148,7 @@ public class Extractor {
     return new ContentExtractorHandler(new StringWriter(), writeLimit);
   }
 
-  protected InputStream createInputStream(Path path, Metadata metadata) throws IOException {
+  protected TikaInputStream createInputStream(Path path, Metadata metadata) throws IOException {
     return TikaInputStream.get(path, metadata);
   }
 

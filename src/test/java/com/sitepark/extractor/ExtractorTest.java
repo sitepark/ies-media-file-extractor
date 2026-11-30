@@ -11,7 +11,6 @@ import com.sitepark.extractor.test.FileInfoTestParameter;
 import com.sitepark.extractor.types.DocInfo;
 import com.sitepark.extractor.types.ImageInfo;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,6 +18,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
+import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.parser.Parser;
 import org.junit.jupiter.api.AfterAll;
@@ -128,11 +128,11 @@ class ExtractorTest {
   void testNoContentType() {
     Path path = Paths.get("src/test/resources/files/docs/Sample.pdf");
     Parser parser = mock();
-    InputStream inputstream = mock();
+    TikaInputStream inputstream = mock();
     Extractor extractor =
         new Extractor(parser, List.of()) {
           @Override
-          protected InputStream createInputStream(Path path, Metadata metadata) {
+          protected TikaInputStream createInputStream(Path path, Metadata metadata) {
             return inputstream;
           }
         };
