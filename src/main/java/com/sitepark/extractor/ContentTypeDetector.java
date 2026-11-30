@@ -8,6 +8,7 @@ import org.apache.tika.detect.Detector;
 import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.mime.MediaType;
+import org.apache.tika.parser.ParseContext;
 
 /** Detects the MIME type of a file using Apache Tika's {@link DefaultDetector}. */
 public class ContentTypeDetector {
@@ -24,7 +25,10 @@ public class ContentTypeDetector {
     Objects.requireNonNull(path, "path must not be null");
     Metadata metadata = new Metadata();
     Detector detector = new DefaultDetector();
-    MediaType type = detector.detect(TikaInputStream.get(path, metadata), metadata);
+    MediaType type;
+    try (TikaInputStream stream = TikaInputStream.get(path, metadata)) {
+      type = detector.detect(stream, metadata, new ParseContext());
+    }
     return type.toString();
   }
 }

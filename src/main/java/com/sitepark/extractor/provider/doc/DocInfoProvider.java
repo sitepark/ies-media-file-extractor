@@ -5,15 +5,17 @@ import com.sitepark.extractor.FileInfoProvider;
 import com.sitepark.extractor.MediaType;
 import com.sitepark.extractor.types.DocInfo;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.metadata.Property;
 import org.apache.tika.metadata.TikaCoreProperties;
+import org.apache.tika.utils.TikaDates;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -105,13 +107,30 @@ public class DocInfoProvider implements FileInfoProvider<DocInfo> {
     return this.getDate(metadata, TikaCoreProperties.MODIFIED);
   }
 
-  @SuppressWarnings({"JavaUtilDate", "PMD.ReplaceJavaUtilDate"}) // Tika API returns java.util.Date
+  /**
+   * Reads a date property. Unlike {@link Metadata#getDate(Property)}, which reads a value without a
+   * time zone as UTC since Tika 4, such a value is read in the system default time zone: documents
+   * like ODF or RTF store the local time of the author without a zone.
+   */
   private @Nullable Long getDate(Metadata metadata, Property name) {
-    Date date = metadata.getDate(name);
-    if (date == null) {
+    String value = metadata.get(name);
+    if (value == null) {
       return null;
     }
-    return date.getTime();
+    return TikaDates.parse(value)
+        .filter(TikaDates.ParsedDate::isFullPrecision)
+        .map(DocInfoProvider::toInstant)
+        .map(Instant::toEpochMilli)
+        .orElse(null);
+  }
+
+  // LawOfDemeter: reading the parsed date value object is the purpose of this method
+  @SuppressWarnings("PMD.LawOfDemeter")
+  private static Instant toInstant(TikaDates.ParsedDate date) {
+    if (date.hasZone() || date.getPrecision() == TikaDates.Precision.DAY) {
+      return date.toInstant();
+    }
+    return date.getLocalDateTime().atZone(ZoneId.systemDefault()).toInstant();
   }
 
   private @Nullable String getFirstString(Metadata metadata, Property name) {
