@@ -218,6 +218,8 @@ class ExtractorTest {
   @Test
   // Enable to create and update *.expected.json files
   @Disabled
+  // ControlFlowInTest: a generator for the expected files, not a test with assertions
+  @SuppressWarnings("PMD.ControlFlowInTest")
   void createNewExpectedJsonFiles() throws IOException, ExtractionException {
     JsonMapper mapper =
         JsonMappers.builder()
